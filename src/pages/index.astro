@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Newsletter from '../components/Newsletter.astro';
-import { otherProjects, typewriter } from '../data/projects';
+import ProjectGallery from '../components/ProjectGallery.astro';
 import { getCollection } from 'astro:content';
 
 const entries = await Promise.all([
@@ -21,28 +21,7 @@ const entries = await Promise.all([
       <h2 id="projects-heading">Projects</h2>
       <a href="/projects">All projects <span aria-hidden="true">→</span></a>
     </div>
-    <a class="featured" href={typewriter.url}>
-      <img
-        src="/images/typewriter.webp"
-        width="1040"
-        height="740"
-        alt="A sage-green typewriter with cream keys and a blank sheet on a wooden table."
-        fetchpriority="high"
-      />
-      <div class="featured-copy">
-        <h3>{typewriter.name}</h3>
-        <p>{typewriter.description}</p>
-        <span class="play">Open TypeWriter.io <span aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <div class="other-projects">
-      {otherProjects.map(project => (
-        <article>
-          <h3><a href={project.url}>{project.name} <span aria-hidden="true">↗</span></a></h3>
-          <p>{project.description}</p>
-        </article>
-      ))}
-    </div>
+    <ProjectGallery heading="h3" />
   </section>
 
   <div class="updates">
@@ -85,39 +64,12 @@ const entries = await Promise.all([
   .section-head h2 { margin: 0; font-size: 1.3rem; }
   .section-head a { font-size: .85rem; white-space: nowrap; }
 
-  .featured {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    align-items: center;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    background: #f4edde;
-    color: var(--color-text);
-  }
-  .featured:hover { text-decoration: none; }
-  .featured:hover .play { text-decoration: underline; }
-  .featured img { display: block; width: 100%; height: auto; aspect-ratio: 1040 / 740; }
-  .featured-copy { padding: clamp(1.05rem, 3.6vw, 2.2rem); }
-  .featured h3 {
-    margin: 0 0 .65rem;
-    font: 570 clamp(1.85rem, 4vw, 2.65rem)/1.05 var(--font-display);
-    letter-spacing: -.035em;
-  }
-  .featured-copy p { margin-bottom: 1.2rem; color: var(--color-text-muted); }
-  .play { display: inline-flex; gap: .45rem; align-items: baseline; font-size: .9rem; font-weight: 650; color: var(--color-accent); }
-
-  .other-projects { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1.2rem 0; }
-  .other-projects h3 { font-size: 1.05rem; }
-  .other-projects h3 span { font-size: .8em; }
-  .other-projects p { margin: .35rem 0 0; font-size: .9rem; color: var(--color-text-muted); }
-
   .updates {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-items: start;
     gap: clamp(1.5rem, 5vw, 3.1rem);
-    margin-top: 1.5rem;
+    margin-top: 2.5rem;
     padding-top: 1.7rem;
     border-top: 1px solid var(--color-border);
   }
@@ -127,12 +79,8 @@ const entries = await Promise.all([
   .post-list time { font-size: .8rem; line-height: 2; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 
   @media (max-width: 640px) {
-    .featured, .updates { grid-template-columns: 1fr; }
-    .featured-copy { padding: 1.2rem; }
+    .updates { grid-template-columns: 1fr; }
     .intro { margin-bottom: 1.85rem; }
   }
 
-  @media (max-width: 390px) {
-    .other-projects { grid-template-columns: 1fr; gap: .95rem; }
-  }
 </style>
