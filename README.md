@@ -7,7 +7,7 @@ My personal website — TIL, blog, and projects.
 - [Astro](https://astro.build) — Static site generator
 - Markdown/MDX — Content
 - Cloudflare Pages — Hosting (free)
-- Buttondown — Newsletter (optional)
+- Substack — Newsletter signup
 
 ## Development
 
@@ -69,11 +69,7 @@ Push to `main` and Cloudflare Pages auto-deploys.
 
 ## Newsletter
 
-Using [Buttondown](https://buttondown.com):
-
-1. Create a free account
-2. Update `BUTTONDOWN_USERNAME` in `src/components/Newsletter.astro`
-3. Done!
+The homepage embeds the [Eli Gooch Substack](https://eligooch.substack.com/). Update the publication URL in `src/components/Newsletter.astro` if it changes.
 
 ## License
 
