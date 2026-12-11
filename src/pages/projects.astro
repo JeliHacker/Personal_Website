@@ -15,6 +15,12 @@ const projects = [
     tech: ['Chrome Extension', 'JavaScript'],
     wip: true,
   },
+  {
+    name: 'TypeWriter.io',
+    description: 'A 3D typewriter for writing with mechanical keys, a ringing carriage, and Vim-style page navigation.',
+    url: '/typewriter/',
+    tech: ['Three.js', 'JavaScript'],
+  },
   // Add more projects here
 ];
 ---
@@ -29,9 +35,9 @@ const projects = [
     {projects.map((project) => (
       <article class="project">
         <h2>
-          <a href={project.url} target="_blank">
+          <a href={project.url} target={project.url.startsWith('/') ? undefined : '_blank'}>
             {project.name}
-            {project.wip && <span class="wip">WIP</span>}
+            {'wip' in project && project.wip && <span class="wip">WIP</span>}
           </a>
         </h2>
         <p>{project.description}</p>

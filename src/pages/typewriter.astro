@@ -1,0 +1,88 @@
+---
+import icon from '../games/typewriter/icon.svg?url';
+import '../games/typewriter/style.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#e8c49d">
+    <title>TypeWriter.io</title>
+    <link rel="icon" href={icon} type="image/svg+xml">
+  </head>
+  <body data-style="cozy">
+    <main class="studio" aria-label="Typewriter">
+      <div id="scene" class="scene" aria-hidden="true"></div>
+      <textarea id="manuscript" class="manuscript" aria-label="Paper" placeholder="Start typing…" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <header class="topbar">
+        <a class="wordmark" href="/typewriter/" aria-label="TypeWriter.io home">TypeWriter<span>.io</span></a>
+        <div class="top-tools">
+          <div class="zoom-controls page-controls" id="zoom-controls" role="group" aria-label="Paper zoom" hidden>
+            <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out (− in Browse)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+            </button>
+            <button id="zoom-reset" type="button" aria-label="Reset zoom" title="Reset zoom">100%</button>
+            <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in (+ in Browse)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg>
+            </button>
+          </div>
+          <button id="settings-button" class="tool settings-button" type="button" aria-expanded="false" aria-controls="settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.8 3.5h4.4l.5 2.2 1.5.9 2.2-.7 2.2 3.8-1.6 1.5v1.7l1.6 1.5-2.2 3.8-2.2-.7-1.5.9-.5 2.2H9.8l-.5-2.2-1.5-.9-2.2.7-2.2-3.8L5 13v-1.8L3.4 9.7l2.2-3.8 2.2.7 1.5-.9z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </header>
+      <p id="browse-notice" class="browse-notice" role="status" hidden>
+        <strong>Browse Mode</strong>
+        <span>Press <kbd>i</kbd> to return to edit mode.</span>
+      </p>
+      <section id="settings" class="settings-panel" aria-label="Settings" hidden>
+        <fieldset>
+          <legend>Graphics style</legend>
+          <label class="style-option"><input type="radio" name="style" value="cozy"><span class="swatch cozy"></span>Cozy Soft Toon</label>
+          <label class="style-option"><input type="radio" name="style" value="ps1"><span class="swatch ps1"></span>PS1 Retro</label>
+          <label class="style-option"><input type="radio" name="style" value="voxel"><span class="swatch voxel"></span>Voxel</label>
+        </fieldset>
+        <div class="readouts">
+          <label>Writing time <input type="checkbox" id="show-time" role="switch"></label>
+          <label>Word count <input type="checkbox" id="show-words" role="switch"></label>
+          <label>Key sounds <input type="checkbox" id="sound" role="switch"></label>
+        </div>
+      </section>
+      <div class="bottom-bar">
+        <div class="stats">
+          <span id="time-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><output id="time" aria-label="Writing time">0:00</output></span>
+          <span id="words-stat"><output id="words" aria-label="Word count">0 words</output></span>
+        </div>
+        <div class="actions">
+          <button class="tool" id="copy" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="11" height="13" rx="2"/><path d="M15 7V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
+            Copy
+          </button>
+          <button class="tool export" id="export" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>
+            Export .txt
+          </button>
+        </div>
+      </div>
+      <nav id="page-nav" class="page-nav" aria-label="Manuscript pages" hidden>
+        <div class="page-controls">
+          <button id="previous-page" type="button" aria-label="Previous page" title="Previous page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <span id="page-number" role="status"></span>
+          <button id="next-page" type="button" aria-label="Next page" title="Next page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+        <button id="page-mode" class="tool page-mode" type="button" title="Browse pages (Esc)">Browse <kbd>Esc</kbd></button>
+        <span id="page-shortcuts" class="page-shortcuts" hidden>← → pages · gg / G first / last · w / b words · 0 / $ line edges · + / − zoom</span>
+      </nav>
+      <p id="feedback" class="feedback" role="status"></p>
+    </main>
+    <script>
+      import "../games/typewriter/main.js";
+    </script>
+  </body>
+</html>

@@ -9,9 +9,12 @@
     "new-til": "node scripts/new-til.mjs"
   },
   "dependencies": {
-    "astro": "^5.7.10",
     "@astrojs/mdx": "^4.2.3",
+    "@astrojs/rss": "^4.0.11",
     "@astrojs/sitemap": "^3.3.1",
-    "@astrojs/rss": "^4.0.11"
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@fontsource/space-mono": "5.3.0",
+    "astro": "^5.7.10",
+    "three": "0.183.2"
   }
 }
