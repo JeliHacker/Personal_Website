@@ -22,7 +22,8 @@ try {
 const preferences = { ...defaults, ...saved };
 const previousStyles = { midnight: 'ps1', newsprint: 'voxel' };
 preferences.style = previousStyles[preferences.style] ?? preferences.style;
-if (!['cozy', 'ps1', 'voxel'].includes(preferences.style)) preferences.style = 'cozy';
+const styleOptions = [...document.querySelectorAll('input[name=style]')];
+if (!styleOptions.some(option => option.value === preferences.style)) preferences.style = defaults.style;
 input.value = typeof preferences.text === 'string' ? preferences.text : '';
 input.setSelectionRange(input.value.length, input.value.length);
 
@@ -280,7 +281,7 @@ settingsButton.addEventListener('click', () => setSettings(settings.hidden));
 document.addEventListener('pointerdown', event => {
   if (!settings.hidden && !settings.contains(event.target) && !settingsButton.contains(event.target)) setSettings(false);
 });
-document.querySelectorAll('input[name=style]').forEach(option => {
+styleOptions.forEach(option => {
   option.checked = option.value === preferences.style;
   option.addEventListener('change', () => {
     preferences.style = option.value;

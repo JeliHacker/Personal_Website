@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import { makeRealistic } from './realistic.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { consoleMaterial, letteringLayer, makeConsolePass, stylizedDesk, voxelSheet } from './graphics.js';
 
 const palettes = {
+  realistic: { ink: '#201b18' },
   cozy: {
     table: '#ddb087', grain: '#784924', shell: '#82a58a', trim: '#546e5c', base: '#375547',
     well: '#24392f', keys: '#efe0c2', special: '#d49666', metal: '#c2a075', platen: '#363431',
@@ -305,11 +307,15 @@ export function makeMachine(host) {
     }
   }
 
+  const classic = { scene, camera, keys, lever, carriage, sheet, hitObjects, sheetHeightAtRest: sheet.position.y };
+  let active = classic;
+  let realistic;
   const pointer = new THREE.Vector2();
   const raycaster = new THREE.Raycaster();
   function hit(event) {
     const bounds = host.getBoundingClientRect();
     pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -(event.clientY - bounds.top) / bounds.height * 2 + 1);
+    const { camera, hitObjects, sheet, lever } = active;
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObjects(hitObjects, false)[0];
     if (hit?.object === sheet && hit.uv) {
@@ -328,9 +334,10 @@ export function makeMachine(host) {
   let palette = palettes.cozy;
   let column = 0;
   let carriagePosition = 0;
+  let strikeTime = -Infinity;
   let returnTime = -Infinity;
   let returnStart = 0;
-  let sheetRestY = 4.75;
+  let sheetRestY = classic.sheetHeightAtRest;
   let editing = false;
   let lastFrame = 0;
   const paperLeft = 86;
@@ -349,6 +356,11 @@ export function makeMachine(host) {
   function drawPaperStock() {
     const { canvas, context: ctx, texture } = paper;
     const { width, height } = canvas;
+    if (style === 'realistic') {
+      ctx.drawImage(realistic.stock, 0, 0);
+      texture.needsUpdate = true;
+      return;
+    }
     const shading = ctx.createLinearGradient(0, 0, width, height);
     shading.addColorStop(0, palette.pageEdge);
     shading.addColorStop(.16, palette.page);
@@ -379,7 +391,8 @@ export function makeMachine(host) {
     else drawPaperStock();
 
     const fontSize = print.compact ? (retro ? 62 : 57) : (retro ? 43 : 35);
-    ctx.font = `${retro ? 'bold ' : ''}${fontSize}px "Space Mono", "Courier New", monospace`;
+    ctx.font = style === 'realistic' ? `bold ${fontSize}px "Courier New", monospace`
+      : `${retro ? 'bold ' : ''}${fontSize}px "Space Mono", "Courier New", monospace`;
     ctx.fillStyle = palette.ink;
     ctx.textBaseline = 'alphabetic';
     ctx.globalAlpha = 1;
@@ -424,6 +437,19 @@ export function makeMachine(host) {
   function theme(name) {
     style = name;
     palette = palettes[style];
+    if (style === 'realistic') {
+      realistic ??= makeRealistic({
+        host, renderer, keyboard, paper, paperGeometry, surface,
+        invalidate: () => { dirty = true; },
+      });
+      active = realistic;
+      realistic.smoke.hidden = false;
+      drawPaper();
+      resize();
+      return;
+    }
+    if (realistic) realistic.smoke.hidden = true;
+    active = classic;
     const retro = style === 'ps1';
     mode.value = retro ? 1 : 0;
     const textLayer = retro ? letteringLayer : 0;
@@ -484,14 +510,19 @@ export function makeMachine(host) {
     const { width, height } = host.getBoundingClientRect();
     if (!width || !height) return;
     const ratio = width / height;
-    viewHeight = Math.max(10.15, (style === 'ps1' ? 11.2 : 10.55) / ratio);
-    viewWidth = viewHeight * ratio;
+    const { sheet } = active;
     const pageScale = width <= 540 && ratio < .9 ? 1.12 : 1;
     sheet.scale.y = pageScale;
-    sheetRestY = 4.75 + (pageScale - 1) * sheetHeight / 2;
+    sheetRestY = active.sheetHeightAtRest + (pageScale - 1) * sheetHeight / 2;
     sheet.position.y = sheetRestY;
-    camera.updateMatrixWorld(true);
-    paperFocus.set(0, sheetRestY, -1.47).applyMatrix4(camera.matrixWorldInverse);
+    if (active === realistic) {
+      realistic.resize(width, height);
+    } else {
+      viewHeight = Math.max(10.15, (style === 'ps1' ? 11.2 : 10.55) / ratio);
+      viewWidth = viewHeight * ratio;
+      camera.updateMatrixWorld(true);
+      paperFocus.set(0, sheetRestY, -1.47).applyMatrix4(camera.matrixWorldInverse);
+    }
     frameCamera();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
@@ -501,6 +532,10 @@ export function makeMachine(host) {
   new ResizeObserver(resize).observe(host);
 
   function frameCamera() {
+    if (active === realistic) {
+      realistic.frameCamera(zoom);
+      return;
+    }
     const halfWidth = viewWidth / (2 * zoom);
     const halfHeight = viewHeight / (2 * zoom);
     const x = paperFocus.x * (1 - 1 / zoom);
@@ -517,10 +552,12 @@ export function makeMachine(host) {
 
   function strike(code, character) {
     const now = performance.now();
+    const { keys } = active;
     const symbol = character?.toUpperCase();
     const labeledKey = symbol && Array.from(keys.values()).find(key => key.label === symbol || key.upper === symbol);
     const key = labeledKey || keys.get(code);
     if (key) key.pressed = now;
+    if (active === realistic && key?.label.length === 1) strikeTime = now;
   }
 
   function returnCarriage() {
@@ -529,6 +566,7 @@ export function makeMachine(host) {
   }
 
   function frame(now) {
+    const { keys, carriage, lever, sheet, scene, camera } = active;
     const oldPosition = carriagePosition;
     const destination = -.55 * column / print.columns + .26;
     const step = Math.min(48, now - (lastFrame || now));
@@ -559,17 +597,25 @@ export function makeMachine(host) {
     moving ||= lever.rotation.y !== angle;
     lever.rotation.y = angle;
     for (const key of keys.values()) {
-      const age = now - key.pressed;
+      const age = Math.max(0, now - key.pressed);
       const depth = !motion.matches && age < 132 ? .115 * (age < 22 ? age / 22 : (1 - (age - 22) / 110) ** 2) : 0;
       const y = key.y - depth;
       moving ||= key.group.position.y !== y;
       key.group.position.y = y;
     }
+    if (active === realistic) {
+      const age = Math.max(0, now - strikeTime);
+      const lift = motion.matches || age >= 115 ? 0 : .42 * Math.sin(Math.PI * age / 115);
+      moving ||= realistic.striker.rotation.x !== lift;
+      realistic.striker.rotation.x = lift;
+    }
     if (dirty || moving) {
       if (style === 'ps1') consolePass.render(scene, camera);
       else renderer.render(scene, camera);
+      if (active === realistic) realistic.placeSmoke();
       dirty = false;
     }
+    if (active === realistic) realistic.animateSmoke(now, motion.matches);
   }
 
   theme('cozy');

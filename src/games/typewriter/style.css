@@ -34,6 +34,22 @@ body[data-style=voxel] {
   --solid: #763e41;
   --on-solid: #fff5db;
 }
+body[data-style=realistic] {
+  color-scheme: dark;
+  --ink: #fff2d7;
+  --quiet: #ecd5ac;
+  --background: #342219;
+  --surface: #182623;
+  --edge: #e6c58b52;
+  --solid: #ebcb90;
+  --on-solid: #201e15;
+}
+[data-style=realistic] .scene::after {
+  background: radial-gradient(ellipse at 48% 43%, transparent 38%, #1d0b042e 70%, #0f050493 100%),
+    linear-gradient(transparent 86%, #11060080);
+}
+[data-style=realistic] :is(.wordmark, .stats) { text-shadow: 0 1px 5px #170b05; }
+.scene .smoke { position: absolute; pointer-events: none; transform: translate(-50%, -100%); }
 [hidden] { display: none !important; }
 button, input, textarea { font: inherit; }
 button { color: inherit; }
@@ -138,6 +154,8 @@ button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
   top: max(74px, calc(env(safe-area-inset-top) + 50px));
   right: clamp(18px, 3.15vw, 52px);
   width: min(252px, calc(100% - 36px));
+  max-height: calc(100% - 86px);
+  overflow: auto;
   padding: 17px;
   background: var(--surface);
   border: 1px solid var(--edge);
@@ -153,6 +171,7 @@ legend { padding: 0; margin-bottom: 10px; color: var(--quiet); }
 .style-option:has(input:checked), .style-option:hover { border-color: var(--edge); }
 .style-option input { order: 2; margin: 0 0 0 auto; accent-color: var(--solid); }
 .swatch { width: 15px; height: 15px; border-radius: 50%; border: 1px solid #36271d44; }
+.swatch.realistic { background: linear-gradient(135deg, #76ada2, #15372f 65%, #d4ae6d 66%); border-color: #ecc688; }
 .swatch.cozy { background: #86a38b; }
 .swatch.ps1 { background: #637493; border-radius: 2px; }
 .swatch.voxel { background: #cd6955; border-radius: 0; }
